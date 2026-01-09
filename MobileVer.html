@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Perpustakaan Apollo - Mobile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        /* Phone Frame */
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #1a1a1a;
+            border-radius: 0 0 20px 20px;
+            z-index: 1001;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #F5F0E8;
+            border-radius: 32px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .phone-screen::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .phone-screen::-webkit-scrollbar-thumb {
+            background: #D4A574;
+            border-radius: 10px;
+        }
+        
+        .mobile-header { 
+            background: white; 
+            padding: 45px 16px 12px 16px;
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+        }
+        .logo { font-size: 32px; }
+        .search-box { flex: 1; background: #F5F0E8; border-radius: 25px; padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
+        .search-box input { flex: 1; border: none; background: transparent; outline: none; font-size: 14px; }
+        .search-icon { background: #D4A574; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+        .profile-btn { width: 40px; height: 40px; background: #D4A574; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+        
+        .container { padding: 16px 12px; }
+        .back-button { background: #D4A574; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; border: none; margin-bottom: 16px; }
+        .section-title { font-size: 18px; font-weight: 700; color: #3D3D3D; margin-bottom: 16px; }
+        
+        .book-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; }
+        .book-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .book-cover { width: 100%; height: 200px; background-size: cover; background-position: center; }
+        .book-cover.no-image { background: linear-gradient(135deg, #E8DCC4 0%, #D4A574 100%); }
+        .book-info { padding: 12px; text-align: center; }
+        .book-title { font-size: 13px; font-weight: 600; color: #3D3D3D; margin-bottom: 4px; }
+        .book-author { font-size: 11px; color: #8B8B8B; margin-bottom: 8px; }
+        .book-genre { display: inline-block; background: #F5F0E8; color: #D4A574; padding: 4px 10px; border-radius: 12px; font-size: 10px; }
+        
+        .detail-container { background: white; border-radius: 16px; padding: 20px; }
+        .detail-cover-wrapper { text-align: center; margin-bottom: 20px; }
+        .detail-cover { width: 180px; height: 260px; background-size: cover; background-position: center; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: inline-block; }
+        .detail-title { font-size: 20px; font-weight: 700; color: #3D3D3D; text-align: center; margin-bottom: 20px; }
+        .detail-row { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #F5F0E8; }
+        .detail-label { font-size: 12px; color: #8B8B8B; margin-bottom: 4px; }
+        .detail-value { font-size: 14px; color: #3D3D3D; font-weight: 500; }
+        
+        .table-mobile { width: 100%; font-size: 12px; margin-top: 20px; }
+        .table-mobile tr { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #F5F0E8; }
+        .table-label { color: #8B8B8B; font-weight: 500; }
+        .table-value { color: #3D3D3D; text-align: right; }
+        .status-badge { background: #D8F3DC; color: #2D6A4F; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+        .status-dipinjam { background: #FFF4E6; color: #D97706; }
+        
+        .riwayat-item { 
+            background: #E8E8E8;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            width: 100%;
+            overflow: hidden;
+        }
+        .riwayat-cover { 
+            width: 110px;
+            height: 150px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .riwayat-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .riwayat-row { 
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            margin-bottom: 5px;
+        }
+        .riwayat-label { 
+            font-size: 11px;
+            color: #3D3D3D;
+            font-weight: 500;
+            min-width: 95px;
+            flex-shrink: 0;
+        }
+        .riwayat-colon {
+            font-size: 11px;
+            color: #3D3D3D;
+            flex-shrink: 0;
+        }
+        .riwayat-value { 
+            font-size: 11px;
+            color: #3D3D3D;
+            font-weight: 400;
+            flex: 1;
+            word-wrap: break-word;
+            overflow: hidden;
+        }
+        .status-terlambat { color: #DC2626; font-weight: 600; }
+        
+        .profile-dropdown { 
+            display: none; 
+            position: fixed; 
+            top: 100px;
+            right: 28px;
+            background: white; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15); 
+            min-width: 200px; 
+            z-index: 200; 
+        }
+        .profile-dropdown.active { display: block; }
+        .dropdown-item { padding: 14px 16px; font-size: 14px; color: #3D3D3D; border-bottom: 1px solid #F5F0E8; }
+        .dropdown-item:last-child { border-bottom: none; }
+        .member-badge { background: #F5F0E8; color: #D4A574; font-weight: 600; }
+        
+        .login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { background: white; padding: 40px 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 360px; }
+        .login-box h2 { text-align: center; margin-bottom: 24px; color: #3D3D3D; font-size: 22px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #3D3D3D; font-weight: 500; font-size: 14px; }
+        .form-group input { width: 100%; padding: 12px 14px; border: 2px solid #E8DCC4; border-radius: 10px; font-size: 14px; }
+        .btn { width: 100%; padding: 14px; background: #D4A574; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; }
+        
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state h3 { font-size: 18px; color: #3D3D3D; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .navbar { 
+            background: #E8DCC4; 
+            padding: 50px 20px 20px 20px;
+            text-align: center; 
+        }
+        .navbar h1 { font-size: 20px; font-weight: 700; color: #3D3D3D; }
+    </style>
+</head>
+<body>
+    <!-- Phone Frame -->
+    <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+            
+    <div class="navbar" id="navbar" style="display: none;"><h1>📚 Perpustakaan Apollo</h1></div>
+    
+    <div class="mobile-header" id="mobileHeader">
+        <div class="logo">📚</div>
+        <div class="search-box">
+            <input type="text" placeholder="Cari..." oninput="searchBooks(this.value)">
+            <div class="search-icon">🔍</div>
+        </div>
+        <div class="profile-btn" onclick="toggleProfile()">👤</div>
+    </div>
+
+    <div class="profile-dropdown" id="profileDropdown">
+        <div class="dropdown-item member-badge" id="memberStatus" style="display: none;">Member</div>
+        <div class="dropdown-item" id="loginMenuItem" onclick="showLoginPage()">Login</div>
+        <div class="dropdown-item" onclick="showPage('riwayatPage')">Riwayat Peminjaman Buku</div>
+        <div class="dropdown-item" id="logoutMenuItem" style="display: none;" onclick="logout()">Logout</div>
+    </div>
+
+    <div id="loginPage" class="page">
+        <div class="login-container">
+            <div class="login-box">
+                <h2>Login</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group"><label>Email</label><input type="email" id="email" required placeholder="Masukkan email"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="password" required placeholder="Masukkan password"></div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardPage" class="page active">
+        <div class="container">
+            <div class="section-title">Rekomendasi Pengarang</div>
+            <div class="book-grid" id="rekomendasiGrid"></div>
+            <div class="section-title">Rekomendasi Genre</div>
+            <div class="book-grid" id="genreGrid"></div>
+        </div>
+    </div>
+
+    <div id="hasilPage" class="page">
+        <div class="container">
+            <button class="back-button" onclick="showPage('dashboardPage')">←</button>
+            <div class="section-title">Hasil Buku</div>
+            <div class="book-grid" id="hasilGrid"></div>
+        </div>
+    </div>
+
+    <div id="hasilKosongPage" class="page">
+        <div class="container">
+            <button class="back-button" onclick="showPage('dashboardPage')">←</button>
+            <div class="empty-state"><h3>Buku Tidak Ditemukan</h3></div>
+        </div>
+    </div>
+
+    <div id="detailPage" class="page">
+        <div class="container">
+            <button class="back-button" onclick="showPage('dashboardPage')">←</button>
+            <div class="detail-container">
+                <div class="section-title">Detail Buku</div>
+                <div class="detail-cover-wrapper"><div class="detail-cover" id="detailCover"></div></div>
+                <div class="detail-title" id="detailTitle">Judul Buku</div>
+                <div class="detail-row"><div class="detail-label">Pengarang</div><div class="detail-value" id="detailAuthor">-</div></div>
+                <div class="detail-row"><div class="detail-label">Genre</div><div class="detail-value" id="detailGenre">-</div></div>
+                <div class="detail-row"><div class="detail-label">Penerbit</div><div class="detail-value" id="detailPublisher">-</div></div>
+                <div class="detail-row"><div class="detail-label">Tahun Terbit</div><div class="detail-value" id="detailYear">-</div></div>
+                <div class="detail-row"><div class="detail-label">Edisi</div><div class="detail-value" id="detailEdition">-</div></div>
+                <div class="detail-row"><div class="detail-label">Bahasa</div><div class="detail-value" id="detailLanguage">-</div></div>
+                <div class="detail-row"><div class="detail-label">Deskripsi Fisik</div><div class="detail-value" id="detailPages">-</div></div>
+                <div class="detail-row"><div class="detail-label">Jumlah Halaman</div><div class="detail-value" id="detailTotal">-</div></div>
+                <div class="section-title" style="margin-top: 20px;">Informasi Buku</div>
+                <table class="table-mobile" id="bookTable"></table>
+            </div>
+        </div>
+    </div>
+
+    <div id="riwayatPage" class="page">
+        <div class="container">
+            <button class="back-button" onclick="showPage('dashboardPage')">←</button>
+            <div class="section-title">Riwayat Peminjaman</div>
+
+            <div class="riwayat-item">
+                <div class="riwayat-cover" style="background-image: url('Laut Bercerita.jpg')"></div>
+                <div class="riwayat-info">
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Judul Buku</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Laut Bercerita</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Nama Pengarang</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Leila S. Chudori</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Nama Genre</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Novel Sejarah</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Tanggal Pinjam</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">12/03/2023</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Tanggal Kembali</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">14/08/00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="riwayat-item">
+                <div class="riwayat-cover" style="background-image: url('Cantik Itu Luka.jpg')"></div>
+                <div class="riwayat-info">
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Judul Buku</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Cantik Itu Luka</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Nama Pengarang</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Eka Kurniawan</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Nama Genre</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Novel Sastra</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Tanggal Pinjam</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">12/03/2023</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Tanggal Kembali</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">14/08/00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="riwayat-item">
+                <div class="riwayat-cover" style="background-image: url('Pulang Pergi.jpg')"></div>
+                <div class="riwayat-info">
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Judul Buku</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Pulang Pergi</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Nama Pengarang</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Tere Liye</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Nama Genre</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">Novel Petualangan</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Tanggal Pinjam</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">12/03/2023</span>
+                    </div>
+                    <div class="riwayat-row">
+                        <span class="riwayat-label">Tanggal Kembali</span>
+                        <span class="riwayat-colon">:</span>
+                        <span class="riwayat-value">14/08/00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const books = [
+            {title: "Laut Bercerita", author: "Leila S. Chudori", cover: "Laut Bercerita.jpg", genre: "Novel Sejarah", copies: [{ddc: "378.000", isbn: "000-000-000", kabinet: 2, lantai: 3, rak: 90, status: "tersedia"}]},
+            {title: "Cantik Itu Luka", author: "Eka Kurniawan", cover: "Cantik Itu Luka.jpg", genre: "Novel Sastra", copies: [{ddc: "378.000", isbn: "000-000-000", kabinet: 2, lantai: 3, rak: 90, status: "tersedia"}]},
+            {title: "Luka Cita", author: "Boy Candra", cover: "Luka Cita.jpg", genre: "Puisi", copies: [{ddc: "378.000", isbn: "000-000-000", kabinet: 2, lantai: 3, rak: 90, status: "dipinjam"}]},
+            {title: "Pulang Pergi", author: "Tere Liye", cover: "Pulang Pergi.jpg", genre: "Novel Petualangan", copies: [{ddc: "378.000", isbn: "000-000-000", kabinet: 2, lantai: 3, rak: 90, status: "tersedia"}]},
+            {title: "Si Anak Pemberani", author: "Tere Liye", cover: "Si anak pemberani.jpg", genre: "Novel Remaja", copies: [{ddc: "378.000", isbn: "000-000-000", kabinet: 2, lantai: 3, rak: 90, status: "tersedia"}]}
+        ];
+
+        function init() {
+            renderBooks('rekomendasiGrid', books.slice(0, 4));
+            renderBooks('genreGrid', books);
+        }
+
+        function renderBooks(id, list) {
+            document.getElementById(id).innerHTML = list.map(b => `
+                <div class="book-card" onclick='showDetail(${JSON.stringify(b).replace(/'/g, "&#39;")})'>
+                    <div class="book-cover ${!b.cover ? 'no-image' : ''}" style="${b.cover ? `background-image: url('${b.cover}')` : ''}"></div>
+                    <div class="book-info">
+                        <div class="book-title">${b.title}</div>
+                        <div class="book-author">${b.author}</div>
+                        <div class="book-genre">${b.genre}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showDetail(b) {
+            const c = document.getElementById('detailCover');
+            if (b.cover) { c.style.backgroundImage = `url('${b.cover}')`; c.classList.remove('no-image'); }
+            else { c.classList.add('no-image'); }
+            
+            document.getElementById('detailTitle').textContent = b.title;
+            document.getElementById('detailAuthor').textContent = b.author;
+            document.getElementById('detailGenre').textContent = b.genre;
+            document.getElementById('detailPublisher').textContent = 'Penerbit ' + b.author;
+            document.getElementById('detailYear').textContent = '2023';
+            document.getElementById('detailEdition').textContent = 'Pertama';
+            document.getElementById('detailLanguage').textContent = 'Indonesia';
+            document.getElementById('detailPages').textContent = '350 hlm';
+            document.getElementById('detailTotal').textContent = '350';
+
+            const t = document.getElementById('bookTable');
+            const av = b.copies.filter(c => c.status === 'tersedia');
+            const d = av.length > 0 ? av : b.copies;
+            
+            t.innerHTML = d.map(x => `
+                <tr><td class="table-label">DDC</td><td class="table-value">${x.ddc}</td></tr>
+                <tr><td class="table-label">ISBN</td><td class="table-value">${x.isbn}</td></tr>
+                <tr><td class="table-label">Kabinet</td><td class="table-value">${x.kabinet}</td></tr>
+                <tr><td class="table-label">Lantai</td><td class="table-value">${x.lantai}</td></tr>
+                <tr><td class="table-label">Rak</td><td class="table-value">${x.rak}</td></tr>
+                <tr style="align-items: flex-start;">
+                    <td class="table-label">Status</td>
+                    <td class="table-value" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                        <span class="status-badge ${x.status === 'dipinjam' ? 'status-dipinjam' : ''}">${x.status === 'tersedia' ? 'Tersedia' : 'Sedang Dipinjam'}</span>${x.status === 'dipinjam' ? '<span class="estimasi-text">*Estimasi Tersedia Setelah<br>01/12/2025</span>' : ''}
+                    </td>
+                </tr>
+            `).join('');
+
+            showPage('detailPage');
+        }
+
+        function searchBooks(q) {
+            if (q.length > 2) {
+                const r = books.filter(b => b.title.toLowerCase().includes(q.toLowerCase()) || b.author.toLowerCase().includes(q.toLowerCase()) || b.genre.toLowerCase().includes(q.toLowerCase()));
+                if (r.length > 0) { renderBooks('hasilGrid', r); showPage('hasilPage'); }
+                else { showPage('hasilKosongPage'); }
+            }
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (id === 'loginPage') {
+                document.getElementById('mobileHeader').style.display = 'none';
+                document.getElementById('navbar').style.display = 'block';
+            } else {
+                document.getElementById('mobileHeader').style.display = 'flex';
+                document.getElementById('navbar').style.display = 'none';
+            }
+        }
+
+        function toggleProfile() { document.getElementById('profileDropdown').classList.toggle('active'); }
+        function showLoginPage() { showPage('loginPage'); document.getElementById('profileDropdown').classList.remove('active'); }
+        
+        function login(e) {
+            e.preventDefault();
+            document.getElementById('memberStatus').style.display = 'block';
+            document.getElementById('logoutMenuItem').style.display = 'block';
+            document.getElementById('loginMenuItem').style.display = 'none';
+            showPage('dashboardPage');
+        }
+
+        function logout() {
+            document.getElementById('memberStatus').style.display = 'none';
+            document.getElementById('logoutMenuItem').style.display = 'none';
+            document.getElementById('loginMenuItem').style.display = 'block';
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('profileDropdown').classList.remove('active');
+            showPage('dashboardPage');
+        }
+
+        window.addEventListener('load', () => { init(); showPage('dashboardPage'); });
+        document.addEventListener('click', e => { if (!e.target.closest('.profile-btn') && !e.target.closest('.profile-dropdown')) document.getElementById('profileDropdown').classList.remove('active'); });
+    </script>
+        </div>
+    </div>
+</body>
+</html>
